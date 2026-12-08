@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eigenaars Home Menu — Loek's pagina</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #fef08a 0%, #bbf7d0 100%);
+      color: #0f172a;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .locked-card {
+      display: none;
+      max-width: 460px;
+      margin: 60px auto;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .locked-card h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      color: #991b1b;
+    }
+
+    .locked-card p {
+      margin: 0 0 22px;
+      font-size: 16px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .dashboard {
+      display: none;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #15803d;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #166534;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #14532d;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #15803d;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .saved-hint {
+      font-size: 13px;
+      font-weight: 700;
+      color: #15803d;
+      min-height: 18px;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .color-btn {
+      border: 3px solid transparent;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .color-btn.active {
+      border-color: #15803d;
+      transform: scale(1.03);
+    }
+
+    .idea-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .idea-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .idea-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .idea-item.done span {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .idea-del {
+      background: transparent;
+      border: none;
+      color: #dc2626;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Vergrendeld scherm voor bezoekers zonder QR-code -->
+    <section id="locked-view" class="locked-card">
+      <h1>🔒 Alleen voor de eigenaar</h1>
+      <p>
+        Scan eerst jouw geheime eigenaar QR-code op de hoofdpagina om het
+        Eigenaars Home Menu te openen.
+      </p>
+      <a class="btn btn-primary" href="index.html">📷 Terug naar de website</a>
+    </section>
+
+    <!-- Eigenaars Home Menu -->
+    <main id="owner-view" class="dashboard">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>👑 Eigenaars Home Menu</h1>
+          <span class="badge">✅ Ingelogd als eigenaar</span>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-primary" href="index.html">🌐 Website bekijken</a>
+          <button id="logout-btn" class="btn btn-danger" type="button">🚪 Uitloggen</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <!-- Kaart 1: Eigen mededeling -->
+        <section class="card">
+          <h2>📢 Mededeling op mijn pagina</h2>
+          <p class="card-desc">
+            Zet een leuk berichtje bovenaan op jouw startpagina (zichtbaar op dit apparaat).
+          </p>
+          <input id="announcement-input" type="text" placeholder="Bijv. Welkom op mijn nieuwe site!" maxlength="140" />
+          <div class="row">
+            <button id="save-announcement-btn" class="btn btn-primary" type="button">Opslaan</button>
+            <button id="clear-announcement-btn" class="btn btn-secondary" type="button">Wissen</button>
+          </div>
+          <div id="announcement-status" class="saved-hint"></div>
+        </section>
+
+        <!-- Kaart 2: Achtergrondkleur -->
+        <section class="card">
+          <h2>🎨 Achtergrondkleur testen</h2>
+          <p class="card-desc">
+            Kies een achtergrondkleur voor de voorpagina op dit apparaat.
+          </p>
+          <div id="color-grid" class="color-grid"></div>
+          <div id="color-status" class="saved-hint"></div>
+        </section>
+
+        <!-- Kaart 3: Ideeënbord -->
+        <section class="card">
+          <h2>📝 Ideeënbord</h2>
+          <p class="card-desc">
+            Schrijf hier ideeën op voor wat je nog wilt bouwen op cas-en-mir.com!
+          </p>
+          <form id="idea-form" class="row">
+            <input id="idea-input" type="text" placeholder="Nieuw idee..." maxlength="120" style="flex: 1;" />
+            <button class="btn btn-primary" type="submit">Toevoegen</button>
+          </form>
+          <ul id="idea-list" class="idea-list"></ul>
+        </section>
+
+        <!-- Kaart 4: Snelle links -->
+        <section class="card">
+          <h2>🔗 Snelle knoppen</h2>
+          <p class="card-desc">
+            Spring direct naar je website of de broncode op GitHub.
+          </p>
+          <div class="quick-links">
+            <a class="btn btn-primary" href="index.html">🏠 Naar Loek's pagina</a>
+            <a class="btn btn-secondary" href="https://github.com/elioidema/cas-en-mir" target="_blank" rel="noopener noreferrer">
+              💻 GitHub repository openen
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    (async function () {
+      // Als je direct via de camera-app de QR-code hebt gescand met #sleutel=...
+      if (window.location.hash && window.location.hash.includes("sleutel=")) {
+        const ok = await verifyAndLoginOwner(window.location.hash);
+        // Haal de geheime sleutel meteen uit de adresbalk
+        history.replaceState(null, "", window.location.pathname);
+        if (!ok) {
+          document.getElementById("locked-view").style.display = "block";
+          return;
+        }
+      }
+
+      if (!isOwnerLoggedIn()) {
+        document.getElementById("locked-view").style.display = "block";
+        return;
+      }
+
+      document.getElementById("owner-view").style.display = "block";
+
+      // Uitloggen
+      document.getElementById("logout-btn").addEventListener("click", function () {
+        logoutOwner();
+        window.location.href = "index.html";
+      });
+
+      // 1. Mededeling
+      const annInput = document.getElementById("announcement-input");
+      const annStatus = document.getElementById("announcement-status");
+      annInput.value = localStorage.getItem("cas_en_mir_announcement") || "";
+
+      document.getElementById("save-announcement-btn").addEventListener("click", function () {
+        const val = annInput.value.trim();
+        if (val) {
+          localStorage.setItem("cas_en_mir_announcement", val);
+          annStatus.textContent = "✅ Opgeslagen! Bekijk je website om het te zien.";
+        } else {
+          localStorage.removeItem("cas_en_mir_announcement");
+          annStatus.textContent = "Mededeling verwijderd.";
+        }
+      });
+
+      document.getElementById("clear-announcement-btn").addEventListener("click", function () {
+        annInput.value = "";
+        localStorage.removeItem("cas_en_mir_announcement");
+        annStatus.textContent = "Mededeling gewist.";
+      });
+
+      // 2. Achtergrondkleur
+      const colors = [
+        { name: "Geel ⭐", value: "yellow" },
+        { name: "Lichtgroen", value: "#bbf7d0" },
+        { name: "Blauw", value: "#bae6fd" },
+        { name: "Oranje", value: "#fed7aa" },
+        { name: "Roze", value: "#fbcfe8" },
+        { name: "Paars", value: "#e9d5ff" },
+      ];
+      const colorGrid = document.getElementById("color-grid");
+      const colorStatus = document.getElementById("color-status");
+      let currentColor = localStorage.getItem("cas_en_mir_bg_color") || "yellow";
+
+      function renderColors() {
+        colorGrid.innerHTML = "";
+        colors.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "color-btn" + (currentColor === c.value ? " active" : "");
+          btn.style.backgroundColor = c.value;
+          btn.textContent = c.name;
+          btn.addEventListener("click", function () {
+            currentColor = c.value;
+            localStorage.setItem("cas_en_mir_bg_color", c.value);
+            colorStatus.textContent = "✅ Kleur ingesteld op " + c.name + "!";
+            renderColors();
+          });
+          colorGrid.appendChild(btn);
+        });
+      }
+      renderColors();
+
+      // 3. Ideeënbord
+      const IDEAS_KEY = "cas_en_mir_ideas";
+      const ideaForm = document.getElementById("idea-form");
+      const ideaInput = document.getElementById("idea-input");
+      const ideaList = document.getElementById("idea-list");
+
+      function loadIdeas() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(IDEAS_KEY));
+          if (Array.isArray(saved)) return saved;
+        } catch (e) {}
+        return [
+          { text: "Nieuwe foto op mijn website zetten", done: false },
+          { text: "Een spelletjes-pagina maken", done: false },
+        ];
+      }
+
+      let ideas = loadIdeas();
+
+      function saveIdeas() {
+        localStorage.setItem(IDEAS_KEY, JSON.stringify(ideas));
+      }
+
+      function renderIdeas() {
+        ideaList.innerHTML = "";
+        if (ideas.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "card-desc";
+          empty.textContent = "Nog geen ideeën. Voeg er hierboven eentje toe!";
+          ideaList.appendChild(empty);
+          return;
+        }
+        ideas.forEach((idea, index) => {
+          const li = document.createElement("li");
+          li.className = "idea-item" + (idea.done ? " done" : "");
+
+          const label = document.createElement("label");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!idea.done;
+          cb.addEventListener("change", function () {
+            ideas[index].done = cb.checked;
+            saveIdeas();
+            renderIdeas();
+          });
+
+          const span = document.createElement("span");
+          span.textContent = idea.text;
+          label.appendChild(cb);
+          label.appendChild(span);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "idea-del";
+          del.title = "Verwijderen";
+          del.textContent = "✕";
+          del.addEventListener("click", function () {
+            ideas.splice(index, 1);
+            saveIdeas();
+            renderIdeas();
+          });
+
+          li.appendChild(label);
+          li.appendChild(del);
+          ideaList.appendChild(li);
+        });
+      }
+
+      ideaForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = ideaInput.value.trim();
+        if (!text) return;
+        ideas.unshift({ text, done: false });
+        ideaInput.value = "";
+        saveIdeas();
+        renderIdeas();
+      });
+
+      renderIdeas();
+    })();
+  </script>
+</body>
+</html>

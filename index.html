@@ -1,38 +1,476 @@
-<html>
+<!DOCTYPE html>
+<html lang="nl">
 <head>
-<title>L J H.nl</title>
-<style>
-h1 {
-	font-size: 50px;
-	color: green;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L J H.nl</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-	background-color: yellow;
-}
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
 
-p {
-	font-size: 30px;
-}
+    body {
+      background-color: yellow;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      font-family: sans-serif;
+    }
 
-.loekfoto {
-	width: 25%;
-}
-</style>
+    main {
+      flex: 1;
+    }
+
+    h1 {
+      font-size: 50px;
+      color: green;
+      margin-top: 0;
+    }
+
+    p {
+      font-size: 30px;
+    }
+
+    .loekfoto {
+      width: 25%;
+      min-width: 180px;
+      max-width: 360px;
+    }
+
+    .eigenaar-mededeling {
+      display: none;
+      margin: 16px 0 24px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 3px solid green;
+      border-radius: 14px;
+      font-size: 22px;
+      color: #14532d;
+      max-width: 620px;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 2px dashed rgba(0, 128, 0, 0.35);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .owner-login-btn {
+      background-color: #15803d;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .owner-login-btn:hover {
+      background-color: #166534;
+      transform: translateY(-1px);
+    }
+
+    .owner-login-btn:active {
+      transform: translateY(1px);
+    }
+
+    .owner-shortcut-link {
+      display: none;
+      color: #14532d;
+      font-size: 15px;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    /* Camera QR-scanner overlay */
+    .scanner-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .scanner-modal.open {
+      display: flex;
+    }
+
+    .scanner-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .scanner-card h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: #14532d;
+    }
+
+    .scanner-subtitle {
+      margin: 0 0 14px;
+      font-size: 15px;
+      color: #475569;
+    }
+
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .camera-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scan-frame {
+      position: absolute;
+      inset: 16%;
+      border: 4px solid #22c55e;
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .scanner-status {
+      min-height: 24px;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 0 0 14px;
+      color: #334155;
+    }
+
+    .scanner-status.success {
+      color: #15803d;
+    }
+
+    .scanner-status.error {
+      color: #dc2626;
+    }
+
+    .scanner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-file-label {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-file-label:hover {
+      background: #bfdbfe;
+    }
+
+    #qr-file-input {
+      display: none;
+    }
+
+    #qr-canvas {
+      display: none;
+    }
+  </style>
 </head>
 <body>
+  <main>
+    <h1>Loek's pagina</h1>
 
-<h1>
-Loek's pagina
-</h1>
+    <div id="owner-announcement" class="eigenaar-mededeling"></div>
 
-<br/>
-<p>
-Hoi, dit is de pagina van Loek!
-</p>
-<p>
-Dit ben ik:<br/>
-<img class="loekfoto" src="loekfoto.png" />
-</p>
+    <br />
+    <p>Hoi, dit is de pagina van Loek!</p>
+    <p>
+      Dit ben ik:<br />
+      <img class="loekfoto" src="loekfoto.png" alt="Foto van Loek" />
+    </p>
+  </main>
+
+  <footer>
+    <button id="owner-login-btn" class="owner-login-btn" type="button">
+      🔑 Inloggen als eigenaar
+    </button>
+    <a id="owner-shortcut-link" class="owner-shortcut-link" href="eigenaar.html">
+      👑 Je bent al ingelogd — open het Eigenaars Home Menu
+    </a>
+  </footer>
+
+  <div id="scanner-modal" class="scanner-modal" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+    <div class="scanner-card">
+      <h2 id="scanner-title">📷 Scan je eigenaar QR-code</h2>
+      <p class="scanner-subtitle">Houd je geheime QR-code voor de camera.</p>
+
+      <div class="camera-box">
+        <video id="qr-video" playsinline muted autoplay></video>
+        <div class="scan-frame"></div>
+      </div>
+
+      <p id="scanner-status" class="scanner-status">Camera wordt gestart...</p>
+
+      <div class="scanner-actions">
+        <label class="btn-file-label" for="qr-file-input">📸 Foto / camera-app kiezen</label>
+        <input id="qr-file-input" type="file" accept="image/*" capture="environment" />
+        <button id="close-scanner-btn" class="btn-secondary" type="button">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="qr-canvas"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      // Pas eventuele opgeslagen eigenaar-instellingen (op dit apparaat) toe
+      const savedColor = localStorage.getItem("cas_en_mir_bg_color");
+      if (savedColor) {
+        document.body.style.backgroundColor = savedColor;
+      }
+
+      const savedMsg = localStorage.getItem("cas_en_mir_announcement");
+      const msgEl = document.getElementById("owner-announcement");
+      if (savedMsg && savedMsg.trim()) {
+        msgEl.textContent = "📢 " + savedMsg.trim();
+        msgEl.style.display = "block";
+      }
+
+      if (isOwnerLoggedIn()) {
+        document.getElementById("owner-shortcut-link").style.display = "inline-block";
+      }
+
+      const loginBtn = document.getElementById("owner-login-btn");
+      const modal = document.getElementById("scanner-modal");
+      const closeBtn = document.getElementById("close-scanner-btn");
+      const video = document.getElementById("qr-video");
+      const canvas = document.getElementById("qr-canvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const statusEl = document.getElementById("scanner-status");
+      const fileInput = document.getElementById("qr-file-input");
+
+      let mediaStream = null;
+      let scanFrameId = null;
+      let isChecking = false;
+      let lastWrongText = "";
+      let barcodeDetector = null;
+
+      if ("BarcodeDetector" in window) {
+        try {
+          barcodeDetector = new BarcodeDetector({ formats: ["qr_code"] });
+        } catch (e) {
+          barcodeDetector = null;
+        }
+      }
+
+      function setStatus(text, type) {
+        statusEl.textContent = text;
+        statusEl.className = "scanner-status" + (type ? " " + type : "");
+      }
+
+      function stopCamera() {
+        if (scanFrameId) {
+          cancelAnimationFrame(scanFrameId);
+          scanFrameId = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((t) => t.stop());
+          mediaStream = null;
+        }
+        video.srcObject = null;
+      }
+
+      function closeModal() {
+        stopCamera();
+        modal.classList.remove("open");
+        isChecking = false;
+        lastWrongText = "";
+      }
+
+      async function handleDecodedQr(rawText) {
+        if (!rawText || isChecking) return;
+        isChecking = true;
+
+        const ok = await verifyAndLoginOwner(rawText);
+        if (ok) {
+          setStatus("✅ Gelukt! Welkom terug, eigenaar!", "success");
+          stopCamera();
+          setTimeout(() => {
+            window.location.href = "eigenaar.html";
+          }, 500);
+          return;
+        }
+
+        if (rawText !== lastWrongText) {
+          lastWrongText = rawText;
+          setStatus("❌ Dit is niet de juiste eigenaar QR-code. Probeer opnieuw.", "error");
+        }
+        setTimeout(() => {
+          isChecking = false;
+        }, 700);
+      }
+
+      async function scanLoop() {
+        if (!mediaStream) return;
+
+        if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+          try {
+            if (barcodeDetector) {
+              const codes = await barcodeDetector.detect(video);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                await handleDecodedQr(codes[0].rawValue);
+              }
+            } else if (typeof jsQR === "function") {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "dontInvert",
+              });
+              if (code && code.data) {
+                await handleDecodedQr(code.data);
+              }
+            }
+          } catch (err) {
+            // Negeer losse frame-fouten en ga door met scannen
+          }
+        }
+
+        if (mediaStream) {
+          scanFrameId = requestAnimationFrame(scanLoop);
+        }
+      }
+
+      async function startCamera() {
+        modal.classList.add("open");
+        setStatus("Camera wordt gestart...", "");
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus("Live camera niet beschikbaar. Gebruik 'Foto / camera-app kiezen'.", "error");
+          return;
+        }
+
+        try {
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" } },
+              audio: false,
+            });
+          } catch (e) {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false,
+            });
+          }
+
+          video.srcObject = mediaStream;
+          await video.play();
+          setStatus("Richt de camera op je eigenaar QR-code...", "");
+          scanFrameId = requestAnimationFrame(scanLoop);
+        } catch (err) {
+          setStatus(
+            "Geen toegang tot camera. Geef toestemming of gebruik 'Foto / camera-app kiezen'.",
+            "error"
+          );
+        }
+      }
+
+      // Fallback: QR-code uitlezen vanuit foto / native camera-app
+      fileInput.addEventListener("change", function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        setStatus("QR-code in foto controleren...", "");
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = async function () {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            if (typeof jsQR === "function") {
+              const code = jsQR(imageData.data, imageData.width, imageData.height);
+              if (code && code.data) {
+                await handleDecodedQr(code.data);
+              } else {
+                setStatus("❌ Geen QR-code gevonden in deze foto. Probeer scherper te fotograferen.", "error");
+              }
+            } else {
+              setStatus("❌ QR-scanner kon niet laden (geen internet?).", "error");
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = "";
+      });
+
+      loginBtn.addEventListener("click", startCamera);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      // Ondersteun eventueel ook directe link met #sleutel= op de hoofdpagina
+      if (window.location.hash && window.location.hash.includes("sleutel=")) {
+        verifyAndLoginOwner(window.location.hash).then((ok) => {
+          if (ok) {
+            window.location.replace("eigenaar.html");
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
