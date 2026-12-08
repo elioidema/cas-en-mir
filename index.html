@@ -461,15 +461,6 @@
       modal.addEventListener("click", function (e) {
         if (e.target === modal) closeModal();
       });
-
-      // Ondersteun eventueel ook directe link met #sleutel= op de hoofdpagina
-      if (window.location.hash && window.location.hash.includes("sleutel=")) {
-        verifyAndLoginOwner(window.location.hash).then((ok) => {
-          if (ok) {
-            window.location.replace("eigenaar.html");
-          }
-        });
-      }
     })();
   </script>
 </body>

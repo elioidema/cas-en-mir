@@ -341,18 +341,7 @@
 
   <script src="auth.js"></script>
   <script>
-    (async function () {
-      // Als je direct via de camera-app de QR-code hebt gescand met #sleutel=...
-      if (window.location.hash && window.location.hash.includes("sleutel=")) {
-        const ok = await verifyAndLoginOwner(window.location.hash);
-        // Haal de geheime sleutel meteen uit de adresbalk
-        history.replaceState(null, "", window.location.pathname);
-        if (!ok) {
-          document.getElementById("locked-view").style.display = "block";
-          return;
-        }
-      }
-
+    (function () {
       if (!isOwnerLoggedIn()) {
         document.getElementById("locked-view").style.display = "block";
         return;

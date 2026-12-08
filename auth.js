@@ -1,5 +1,5 @@
 // Eigenaar authenticatie voor cas-en-mir.com
-const OWNER_HASH = "17069bc50dbd2d309c4bfa605c11e22326f63624bdbf137e932d97d65b7b30fc";
+const OWNER_HASH = "47c317747e19310ce4eb7161002f1497acfed09198f07f49760c01bd897e01c5";
 const STORAGE_AUTH_KEY = "cas_en_mir_eigenaar_hash";
 
 function sha256Fallback(ascii) {
@@ -89,20 +89,11 @@ async function hashSecret(text) {
   return sha256Fallback(text);
 }
 
-function extractSecretFromQr(rawText) {
-  if (!rawText) return "";
-  const trimmed = String(rawText).trim();
-  const match = trimmed.match(/[#?&]sleutel=([^&#\s]+)/i);
-  if (match && match[1]) {
-    return decodeURIComponent(match[1]).trim();
-  }
-  return trimmed;
-}
-
-async function verifyAndLoginOwner(rawQrOrSecret) {
-  const secret = extractSecretFromQr(rawQrOrSecret);
-  if (!secret) return false;
-  const digest = await hashSecret(secret);
+async function verifyAndLoginOwner(rawQrText) {
+  if (!rawQrText) return false;
+  const text = String(rawQrText).trim();
+  if (!text) return false;
+  const digest = await hashSecret(text);
   if (digest === OWNER_HASH) {
     localStorage.setItem(STORAGE_AUTH_KEY, OWNER_HASH);
     return true;
