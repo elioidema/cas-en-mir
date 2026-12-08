@@ -99,7 +99,7 @@
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
     }
 
     .btn:active {
@@ -133,6 +133,25 @@
       background: #fecaca;
     }
 
+    .btn-christmas {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 16px;
+      border-radius: 14px;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-christmas:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-christmas.active {
+      background: linear-gradient(135deg, #dc2626, #15803d);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.3);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -149,6 +168,11 @@
       gap: 12px;
     }
 
+    .card.christmas-active-card {
+      border: 2.5px solid #dc2626;
+      background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+    }
+
     .card h2 {
       margin: 0;
       font-size: 20px;
@@ -159,6 +183,24 @@
       margin: 0;
       font-size: 14px;
       color: #475569;
+    }
+
+    .christmas-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .christmas-preview.off {
+      background: #f1f5f9;
+      color: #64748b;
     }
 
     input[type="text"] {
@@ -251,12 +293,6 @@
       font-size: 16px;
       padding: 2px 6px;
     }
-
-    .quick-links {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
   </style>
 </head>
 <body>
@@ -285,11 +321,26 @@
       </header>
 
       <div class="grid">
-        <!-- Kaart 1: Eigen mededeling -->
+        <!-- Kaart 1: Kerstthema -->
+        <section id="christmas-card" class="card">
+          <h2>🎄 Kerstthema voor de voorpagina</h2>
+          <p class="card-desc">
+            Zet vallende sneeuw, knipperende kerstlampjes en vrolijke kerstanimaties aan op de voorpagina!
+          </p>
+          <div id="christmas-preview" class="christmas-preview off">
+            Kerstthema staat nu UIT
+          </div>
+          <button id="christmas-toggle-btn" class="btn btn-christmas" type="button">
+            🎄 Kerstthema aanzetten
+          </button>
+          <div id="christmas-status" class="saved-hint"></div>
+        </section>
+
+        <!-- Kaart 2: Eigen mededeling -->
         <section class="card">
           <h2>📢 Mededeling op mijn pagina</h2>
           <p class="card-desc">
-            Zet een leuk berichtje bovenaan op jouw startpagina (zichtbaar op dit apparaat).
+            Zet een leuk berichtje op jouw startpagina (zichtbaar op dit apparaat).
           </p>
           <input id="announcement-input" type="text" placeholder="Bijv. Welkom op mijn nieuwe site!" maxlength="140" />
           <div class="row">
@@ -299,17 +350,17 @@
           <div id="announcement-status" class="saved-hint"></div>
         </section>
 
-        <!-- Kaart 2: Achtergrondkleur -->
+        <!-- Kaart 3: Achtergrondkleur -->
         <section class="card">
           <h2>🎨 Achtergrondkleur testen</h2>
           <p class="card-desc">
-            Kies een achtergrondkleur voor de voorpagina op dit apparaat.
+            Kies een achtergrondkleur voor het normale thema van de voorpagina.
           </p>
           <div id="color-grid" class="color-grid"></div>
           <div id="color-status" class="saved-hint"></div>
         </section>
 
-        <!-- Kaart 3: Ideeënbord -->
+        <!-- Kaart 4: Ideeënbord -->
         <section class="card">
           <h2>📝 Ideeënbord</h2>
           <p class="card-desc">
@@ -320,20 +371,6 @@
             <button class="btn btn-primary" type="submit">Toevoegen</button>
           </form>
           <ul id="idea-list" class="idea-list"></ul>
-        </section>
-
-        <!-- Kaart 4: Snelle links -->
-        <section class="card">
-          <h2>🔗 Snelle knoppen</h2>
-          <p class="card-desc">
-            Spring direct naar je website of de broncode op GitHub.
-          </p>
-          <div class="quick-links">
-            <a class="btn btn-primary" href="index.html">🏠 Naar Loek's pagina</a>
-            <a class="btn btn-secondary" href="https://github.com/elioidema/cas-en-mir" target="_blank" rel="noopener noreferrer">
-              💻 GitHub repository openen
-            </a>
-          </div>
         </section>
       </div>
     </main>
@@ -355,7 +392,47 @@
         window.location.href = "index.html";
       });
 
-      // 1. Mededeling
+      // 1. Kerstthema toggle
+      const CHRISTMAS_KEY = "cas_en_mir_christmas_theme";
+      const christmasCard = document.getElementById("christmas-card");
+      const christmasPreview = document.getElementById("christmas-preview");
+      const christmasBtn = document.getElementById("christmas-toggle-btn");
+      const christmasStatus = document.getElementById("christmas-status");
+
+      function renderChristmasState(showHint) {
+        const isOn = localStorage.getItem(CHRISTMAS_KEY) === "on";
+        christmasCard.classList.toggle("christmas-active-card", isOn);
+        christmasBtn.classList.toggle("active", isOn);
+        christmasPreview.classList.toggle("off", !isOn);
+
+        if (isOn) {
+          christmasPreview.textContent = "❄️ 🎄 Kerstthema staat AAN! ✨ ⛄";
+          christmasBtn.textContent = "❄️ Kerstthema uitzetten";
+          if (showHint) {
+            christmasStatus.textContent = "✅ Kerstthema aangezet! Klik op 'Website bekijken' om de animaties te zien.";
+          }
+        } else {
+          christmasPreview.textContent = "Kerstthema staat nu UIT";
+          christmasBtn.textContent = "🎄 Kerstthema aanzetten";
+          if (showHint) {
+            christmasStatus.textContent = "Kerstthema uitgezet — je normale pagina is weer actief.";
+          }
+        }
+      }
+
+      christmasBtn.addEventListener("click", function () {
+        const isOn = localStorage.getItem(CHRISTMAS_KEY) === "on";
+        if (isOn) {
+          localStorage.removeItem(CHRISTMAS_KEY);
+        } else {
+          localStorage.setItem(CHRISTMAS_KEY, "on");
+        }
+        renderChristmasState(true);
+      });
+
+      renderChristmasState(false);
+
+      // 2. Mededeling
       const annInput = document.getElementById("announcement-input");
       const annStatus = document.getElementById("announcement-status");
       annInput.value = localStorage.getItem("cas_en_mir_announcement") || "";
@@ -377,7 +454,7 @@
         annStatus.textContent = "Mededeling gewist.";
       });
 
-      // 2. Achtergrondkleur
+      // 3. Achtergrondkleur
       const colors = [
         { name: "Geel ⭐", value: "yellow" },
         { name: "Lichtgroen", value: "#bbf7d0" },
@@ -401,7 +478,10 @@
           btn.addEventListener("click", function () {
             currentColor = c.value;
             localStorage.setItem("cas_en_mir_bg_color", c.value);
-            colorStatus.textContent = "✅ Kleur ingesteld op " + c.name + "!";
+            const christmasOn = localStorage.getItem(CHRISTMAS_KEY) === "on";
+            colorStatus.textContent = christmasOn
+              ? "✅ Kleur opgeslagen! (Zet het kerstthema uit om deze kleur te zien.)"
+              : "✅ Kleur ingesteld op " + c.name + "!";
             renderColors();
           });
           colorGrid.appendChild(btn);
@@ -409,7 +489,7 @@
       }
       renderColors();
 
-      // 3. Ideeënbord
+      // 4. Ideeënbord
       const IDEAS_KEY = "cas_en_mir_ideas";
       const ideaForm = document.getElementById("idea-form");
       const ideaInput = document.getElementById("idea-input");

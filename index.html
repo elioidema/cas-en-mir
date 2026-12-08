@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L J H.nl</title>
+  <title>L J H.nl — Loek's pagina</title>
   <style>
     * {
       box-sizing: border-box;
@@ -16,54 +16,354 @@
     }
 
     body {
-      background-color: yellow;
+      background: linear-gradient(160deg, #fef9c3 0%, #fde047 55%, #facc15 100%);
       display: flex;
       flex-direction: column;
-      padding: 20px;
-      font-family: sans-serif;
+      padding: 24px 16px 28px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.4s ease;
     }
 
+    /* Kerstverlichting (alleen zichtbaar in kerstthema) */
+    .christmas-lights {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      z-index: 20;
+      pointer-events: none;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 8px;
+    }
+
+    .christmas-lights::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 14px;
+      border-bottom: 3px solid #14532d;
+      border-radius: 0 0 50% 50% / 0 0 10px 10px;
+    }
+
+    .light-bulb {
+      position: relative;
+      margin-top: 10px;
+      width: 14px;
+      height: 22px;
+      border-radius: 50% 50% 55% 55%;
+      animation: twinkle 1.6s infinite ease-in-out;
+    }
+
+    .light-bulb::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 3px;
+      width: 8px;
+      height: 6px;
+      background: #14532d;
+      border-radius: 2px;
+    }
+
+    .light-bulb.red {
+      background: #ef4444;
+      box-shadow: 0 0 14px #ef4444, 0 0 26px rgba(239, 68, 68, 0.7);
+      animation-delay: 0s;
+    }
+    .light-bulb.gold {
+      background: #facc15;
+      box-shadow: 0 0 14px #facc15, 0 0 26px rgba(250, 204, 21, 0.75);
+      animation-delay: 0.4s;
+    }
+    .light-bulb.green {
+      background: #22c55e;
+      box-shadow: 0 0 14px #22c55e, 0 0 26px rgba(34, 197, 94, 0.7);
+      animation-delay: 0.8s;
+    }
+    .light-bulb.blue {
+      background: #38bdf8;
+      box-shadow: 0 0 14px #38bdf8, 0 0 26px rgba(56, 189, 248, 0.7);
+      animation-delay: 1.2s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.9);
+      }
+    }
+
+    /* Sneeuwlaag (alleen zichtbaar in kerstthema) */
+    .snow-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: #ffffff;
+      user-select: none;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+      animation-name: snowfall, snowsway;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-10vh);
+      }
+      100% {
+        transform: translateY(112vh);
+      }
+    }
+
+    @keyframes snowsway {
+      0%, 100% {
+        margin-left: 0px;
+      }
+      50% {
+        margin-left: 28px;
+      }
+    }
+
+    /* Hoofdinhoud */
     main {
       flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+      padding: 16px 0;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: 36px 28px 34px;
+      text-align: center;
+      border: 4px solid rgba(22, 163, 74, 0.35);
+      box-shadow: 0 18px 42px rgba(20, 83, 45, 0.14);
+      position: relative;
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .welcome-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
     h1 {
-      font-size: 50px;
-      color: green;
-      margin-top: 0;
+      font-size: clamp(36px, 7vw, 54px);
+      color: #15803d;
+      margin: 0 0 14px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
 
-    p {
-      font-size: 30px;
+    .christmas-greeting {
+      display: none;
+      margin: 0 auto 18px;
+      padding: 10px 18px;
+      background: linear-gradient(90deg, #b91c1c, #dc2626, #b91c1c);
+      color: #fef9c3;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.32);
+      animation: gentleFloat 3s ease-in-out infinite;
     }
 
-    .loekfoto {
-      width: 25%;
-      min-width: 180px;
-      max-width: 360px;
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
     }
 
     .eigenaar-mededeling {
       display: none;
-      margin: 16px 0 24px;
+      margin: 10px auto 20px;
       padding: 14px 18px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 3px solid green;
-      border-radius: 14px;
-      font-size: 22px;
+      background: #f0fdf4;
+      border: 2.5px solid #16a34a;
+      border-radius: 16px;
+      font-size: 20px;
+      font-weight: 700;
       color: #14532d;
-      max-width: 620px;
+      max-width: 540px;
+    }
+
+    .intro-text {
+      font-size: clamp(22px, 4vw, 28px);
+      color: #1e293b;
+      margin: 10px 0 24px;
+      line-height: 1.4;
+    }
+
+    .photo-section {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #fefce8;
+      border: 2px solid #fde047;
+      border-radius: 22px;
+      padding: 18px 22px 22px;
+      max-width: 100%;
+    }
+
+    .photo-label {
+      font-size: 20px;
+      font-weight: 700;
+      color: #166534;
+      margin: 0;
+    }
+
+    .loekfoto {
+      width: 240px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 18px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .loekfoto:hover {
+      transform: scale(1.03);
+    }
+
+    /* Kerst-icoontjes onderaan de kaart */
+    .christmas-parade {
+      display: none;
+      margin-top: 24px;
+      font-size: 32px;
+      gap: 18px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .christmas-parade span {
+      display: inline-block;
+      animation: holidayBounce 2.2s ease-in-out infinite;
+    }
+
+    .christmas-parade span:nth-child(2) { animation-delay: 0.25s; }
+    .christmas-parade span:nth-child(3) { animation-delay: 0.5s; }
+    .christmas-parade span:nth-child(4) { animation-delay: 0.75s; }
+    .christmas-parade span:nth-child(5) { animation-delay: 1s; }
+
+    @keyframes holidayBounce {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-8px) rotate(6deg);
+      }
+    }
+
+    /* Kerstthema stijlen */
+    body.christmas-theme {
+      background: linear-gradient(180deg, #091529 0%, #11324d 45%, #14532d 100%) !important;
+      padding-top: 64px;
+    }
+
+    body.christmas-theme .christmas-lights {
+      display: flex;
+    }
+
+    body.christmas-theme .snow-layer {
+      display: block;
+    }
+
+    body.christmas-theme .hero-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid #dc2626;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45), 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    body.christmas-theme .welcome-pill {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    body.christmas-theme h1 {
+      color: #b91c1c;
+    }
+
+    body.christmas-theme .christmas-greeting {
+      display: inline-block;
+    }
+
+    body.christmas-theme .photo-section {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    body.christmas-theme .christmas-parade {
+      display: flex;
+    }
+
+    body.christmas-theme footer {
+      border-top-color: rgba(255, 255, 255, 0.28);
+    }
+
+    body.christmas-theme .owner-login-btn {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border: 2px solid #facc15;
+    }
+
+    body.christmas-theme .owner-login-btn:hover {
+      background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    }
+
+    body.christmas-theme .owner-shortcut-link {
+      color: #fef08a;
     }
 
     footer {
-      margin-top: 48px;
-      padding-top: 24px;
-      border-top: 2px dashed rgba(0, 128, 0, 0.35);
+      margin-top: 32px;
+      padding-top: 22px;
+      border-top: 2px dashed rgba(21, 128, 61, 0.3);
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
+      position: relative;
+      z-index: 10;
     }
 
     .owner-login-btn {
@@ -72,10 +372,10 @@
       border: none;
       border-radius: 14px;
       padding: 14px 24px;
-      font-size: 18px;
-      font-weight: bold;
+      font-size: 17px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
       transition: transform 0.12s ease, background-color 0.15s ease;
     }
 
@@ -92,7 +392,7 @@
       display: none;
       color: #14532d;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       text-decoration: underline;
     }
 
@@ -164,7 +464,7 @@
     .scanner-status {
       min-height: 24px;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       margin: 0 0 14px;
       color: #334155;
     }
@@ -191,7 +491,7 @@
       border-radius: 10px;
       padding: 10px 16px;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -206,7 +506,7 @@
       border-radius: 10px;
       padding: 10px 16px;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -214,27 +514,65 @@
       background: #bfdbfe;
     }
 
-    #qr-file-input {
+    #qr-file-input,
+    #qr-canvas {
       display: none;
     }
 
-    #qr-canvas {
-      display: none;
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake,
+      .light-bulb,
+      .christmas-greeting,
+      .christmas-parade span {
+        animation: none !important;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Kerstverlichting bovenaan (alleen actief in kerstthema) -->
+  <div class="christmas-lights" aria-hidden="true">
+    <span class="light-bulb red"></span>
+    <span class="light-bulb gold"></span>
+    <span class="light-bulb green"></span>
+    <span class="light-bulb blue"></span>
+    <span class="light-bulb red"></span>
+    <span class="light-bulb gold"></span>
+    <span class="light-bulb green"></span>
+    <span class="light-bulb blue"></span>
+    <span class="light-bulb red"></span>
+    <span class="light-bulb gold"></span>
+    <span class="light-bulb green"></span>
+    <span class="light-bulb blue"></span>
+  </div>
+
+  <!-- Vallende sneeuw (alleen actief in kerstthema) -->
+  <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
+
   <main>
-    <h1>Loek's pagina</h1>
+    <div class="hero-card">
+      <div id="welcome-pill" class="welcome-pill">✨ Welkom op cas-en-mir.com</div>
+      <h1 id="page-title">Loek's pagina</h1>
 
-    <div id="owner-announcement" class="eigenaar-mededeling"></div>
+      <div class="christmas-greeting">🎅 Fijne Feestdagen! ✨</div>
 
-    <br />
-    <p>Hoi, dit is de pagina van Loek!</p>
-    <p>
-      Dit ben ik:<br />
-      <img class="loekfoto" src="loekfoto.png" alt="Foto van Loek" />
-    </p>
+      <div id="owner-announcement" class="eigenaar-mededeling"></div>
+
+      <p class="intro-text">Hoi, dit is de pagina van Loek!</p>
+
+      <div class="photo-section">
+        <p class="photo-label">Dit ben ik:</p>
+        <img class="loekfoto" src="loekfoto.png" alt="Foto van Loek" />
+      </div>
+
+      <div class="christmas-parade" aria-hidden="true">
+        <span>🎄</span>
+        <span>⛄</span>
+        <span>🎁</span>
+        <span>🦌</span>
+        <span>🎄</span>
+      </div>
+    </div>
   </main>
 
   <footer>
@@ -272,10 +610,37 @@
   <script src="auth.js"></script>
   <script>
     (function () {
-      // Pas eventuele opgeslagen eigenaar-instellingen (op dit apparaat) toe
-      const savedColor = localStorage.getItem("cas_en_mir_bg_color");
-      if (savedColor) {
-        document.body.style.backgroundColor = savedColor;
+      // Kerstthema activeren als dat in het eigenaarsmenu aan staat
+      const isChristmas = localStorage.getItem("cas_en_mir_christmas_theme") === "on";
+      if (isChristmas) {
+        document.body.classList.add("christmas-theme");
+        document.getElementById("welcome-pill").textContent = "❄️ Kersteditie • cas-en-mir.com 🎄";
+        document.getElementById("page-title").textContent = "🎄 Loek's pagina 🎄";
+
+        // Genereer zacht vallende sneeuwvlokken
+        const snowLayer = document.getElementById("snow-layer");
+        const flakes = ["❄", "❅", "❆", "•"];
+        const flakeCount = 34;
+        for (let i = 0; i < flakeCount; i++) {
+          const el = document.createElement("span");
+          el.className = "snowflake";
+          el.textContent = flakes[i % flakes.length];
+          el.style.left = Math.random() * 100 + "vw";
+          el.style.fontSize = (12 + Math.random() * 18).toFixed(0) + "px";
+          el.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+          const fallDuration = (6 + Math.random() * 8).toFixed(1) + "s";
+          const swayDuration = (2.5 + Math.random() * 3).toFixed(1) + "s";
+          const delay = (-Math.random() * 12).toFixed(1) + "s";
+          el.style.animationDuration = fallDuration + ", " + swayDuration;
+          el.style.animationDelay = delay + ", " + delay;
+          snowLayer.appendChild(el);
+        }
+      } else {
+        // Pas eventuele gekozen achtergrondkleur toe in het normale thema
+        const savedColor = localStorage.getItem("cas_en_mir_bg_color");
+        if (savedColor && savedColor !== "yellow") {
+          document.body.style.background = savedColor;
+        }
       }
 
       const savedMsg = localStorage.getItem("cas_en_mir_announcement");
@@ -425,7 +790,6 @@
         }
       }
 
-      // Fallback: QR-code uitlezen vanuit foto / native camera-app
       fileInput.addEventListener("change", function (event) {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
