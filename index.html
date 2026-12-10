@@ -19,12 +19,54 @@
       background: linear-gradient(160deg, #fef9c3 0%, #fde047 55%, #facc15 100%);
       display: flex;
       flex-direction: column;
-      padding: 24px 16px 28px;
+      padding: 64px 16px 28px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #1e293b;
       position: relative;
       overflow-x: hidden;
       transition: background 0.4s ease;
+      --profile-bg: #fef08a;
+      --profile-hover: #fde047;
+      --profile-border: #ca8a04;
+      --profile-text: #713f12;
+    }
+
+    /* YouTube-stijl profielknop rechtsboven */
+    .profile-login-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px 7px 10px;
+      border-radius: 9999px;
+      border: 2px solid var(--profile-border);
+      background-color: var(--profile-bg);
+      color: var(--profile-text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .profile-login-btn:hover {
+      background-color: var(--profile-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .profile-login-btn:active {
+      transform: translateY(1px);
+    }
+
+    .profile-login-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
     /* Kerstverlichting (alleen zichtbaar in kerstthema) */
@@ -297,7 +339,16 @@
     /* Kerstthema stijlen */
     body.christmas-theme {
       background: linear-gradient(180deg, #091529 0%, #11324d 45%, #14532d 100%) !important;
-      padding-top: 64px;
+      padding-top: 104px;
+      --profile-bg: rgba(15, 38, 66, 0.88);
+      --profile-hover: rgba(20, 83, 45, 0.92);
+      --profile-border: #facc15;
+      --profile-text: #fef9c3;
+    }
+
+    body.christmas-theme .profile-login-btn {
+      top: 52px;
+      backdrop-filter: blur(6px);
     }
 
     body.christmas-theme .christmas-lights {
@@ -549,6 +600,16 @@
   <!-- Vallende sneeuw (alleen actief in kerstthema) -->
   <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
 
+  <!-- YouTube-stijl profielknop rechtsboven -->
+  <button id="profile-login-btn" class="profile-login-btn" type="button" aria-label="Inloggen als eigenaar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <circle cx="12" cy="9" r="3.2"></circle>
+      <path d="M6.4 18.8a6.5 6.5 0 0 1 11.2 0"></path>
+    </svg>
+    <span>Inloggen</span>
+  </button>
+
   <main>
     <div class="hero-card">
       <div id="welcome-pill" class="welcome-pill">✨ Welkom op cas-en-mir.com</div>
@@ -632,10 +693,34 @@
           snowLayer.appendChild(el);
         }
       } else {
-        // Pas eventuele gekozen achtergrondkleur toe in het normale thema
+        // Pas eventuele gekozen achtergrondkleur en bijpassende profielknop-kleur toe
         const savedColor = localStorage.getItem("cas_en_mir_bg_color");
+        const profileThemeMap = {
+          yellow: { bg: "#fef08a", hover: "#fde047", border: "#ca8a04", text: "#713f12" },
+          "#bbf7d0": { bg: "#bbf7d0", hover: "#86efac", border: "#16a34a", text: "#14532d" },
+          "#bae6fd": { bg: "#bae6fd", hover: "#7dd3fc", border: "#0284c7", text: "#0c4a6e" },
+          "#fed7aa": { bg: "#fed7aa", hover: "#fdba74", border: "#ea580c", text: "#7c2d12" },
+          "#fbcfe8": { bg: "#fbcfe8", hover: "#f9a8d4", border: "#db2777", text: "#831843" },
+          "#e9d5ff": { bg: "#e9d5ff", hover: "#d8b4fe", border: "#9333ea", text: "#581c87" },
+        };
+
         if (savedColor && savedColor !== "yellow") {
           document.body.style.background = savedColor;
+        }
+
+        if (savedColor) {
+          const theme = profileThemeMap[savedColor];
+          if (theme) {
+            document.body.style.setProperty("--profile-bg", theme.bg);
+            document.body.style.setProperty("--profile-hover", theme.hover);
+            document.body.style.setProperty("--profile-border", theme.border);
+            document.body.style.setProperty("--profile-text", theme.text);
+          } else {
+            document.body.style.setProperty("--profile-bg", savedColor);
+            document.body.style.setProperty("--profile-hover", savedColor);
+            document.body.style.setProperty("--profile-border", "rgba(15, 23, 42, 0.35)");
+            document.body.style.setProperty("--profile-text", "#0f172a");
+          }
         }
       }
 
@@ -651,6 +736,7 @@
       }
 
       const loginBtn = document.getElementById("owner-login-btn");
+      const profileLoginBtn = document.getElementById("profile-login-btn");
       const modal = document.getElementById("scanner-modal");
       const closeBtn = document.getElementById("close-scanner-btn");
       const video = document.getElementById("qr-video");
@@ -817,6 +903,7 @@
       });
 
       loginBtn.addEventListener("click", startCamera);
+      profileLoginBtn.addEventListener("click", startCamera);
       closeBtn.addEventListener("click", closeModal);
       modal.addEventListener("click", function (e) {
         if (e.target === modal) closeModal();
